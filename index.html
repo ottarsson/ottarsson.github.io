@@ -4,54 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ottarsson</title>
-<meta name="description" content="I make whatever I think is fun. Games, software, apps, toys, robots and small world models.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'><rect width='5' height='5' fill='%23f2efe6'/><rect x='1' y='1' width='1' height='1' fill='%2366c27a'/><rect x='3' y='1' width='1' height='1' fill='%2366c27a'/><rect x='2' y='2' width='1' height='1' fill='%2366c27a'/><rect x='1' y='3' width='3' height='1' fill='%2366c27a'/></svg>">
+<meta name="description" content="Ottarsson is developing Astrid, a small world model built for play.">
 <style>
-  :root { --bg:#f2efe6; --ink:#16181d; --muted:#6b6a64; --accent:#3f9d56; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#111214; --ink:#ecebe6; --muted:#8d8c86; --accent:#66c27a; } }
+  :root { --bg:#f4f2ec; --ink:#15171b; --muted:#6e6d67; --line:#d9d6cc; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101113; --ink:#ebeae5; --muted:#8e8d87; --line:#2a2b2e; } }
   * { box-sizing:border-box; margin:0; }
-  html,body { height:100%; }
+  html,body { min-height:100%; }
   body {
     background:var(--bg); color:var(--ink);
-    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-    display:flex; flex-direction:column; justify-content:space-between;
-    padding: clamp(24px, 6vw, 72px);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+    display:flex; flex-direction:column; min-height:100vh;
+    padding: clamp(24px, 6vw, 80px);
+    -webkit-font-smoothing:antialiased;
   }
-  .grid { display:grid; grid-template-columns:repeat(5, 14px); gap:3px; margin-bottom:40px; }
-  .grid span { width:14px; height:14px; background:var(--accent); opacity:0; animation:pop .4s ease forwards; }
-  .grid span.off { background:transparent; }
-  @keyframes pop { to { opacity:1; } }
-  h1 { font-size: clamp(44px, 11vw, 120px); font-weight:700; letter-spacing:-0.04em; line-height:.95; }
-  p.lead { margin-top:28px; font-size: clamp(17px, 2.4vw, 22px); line-height:1.5; max-width:34ch; }
-  p.lead em { font-style:normal; color:var(--accent); }
-  ul { list-style:none; padding:0; margin-top:36px; display:flex; flex-wrap:wrap; gap:10px; }
-  li { border:1.5px solid var(--ink); padding:6px 12px; font-size:14px; border-radius:999px; }
-  footer { color:var(--muted); font-size:13px; margin-top:64px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-  footer a { color:inherit; }
+  header { font-weight:600; letter-spacing:-0.01em; font-size:17px; }
+  main { flex:1; display:flex; flex-direction:column; justify-content:center; max-width:760px; padding:72px 0; }
+  .tag { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); display:flex; align-items:center; gap:10px; }
+  .tag::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  h1 { font-size: clamp(56px, 13vw, 132px); font-weight:650; letter-spacing:-0.045em; line-height:.92; margin-top:22px; }
+  .sub { font-size: clamp(20px, 3vw, 28px); line-height:1.35; margin-top:26px; letter-spacing:-0.01em; max-width:22ch; }
+  .body { margin-top:40px; padding-top:28px; border-top:1px solid var(--line); color:var(--muted); font-size:17px; line-height:1.65; max-width:56ch; }
+  .body p + p { margin-top:14px; }
+  footer { color:var(--muted); font-size:13px; }
 </style>
 </head>
 <body>
+  <header>Ottarsson</header>
+
   <main>
-    <div class="grid" id="grid" aria-hidden="true"></div>
-    <h1>Ottarsson</h1>
-    <p class="lead">I make whatever I think is <em>fun</em>.<br>No master plan, just curiosity.</p>
-    <ul>
-      <li>games</li><li>software</li><li>apps</li><li>toys</li><li>robots</li><li>world models</li><li>…</li>
-    </ul>
+    <div class="tag">In development</div>
+    <h1>Astrid</h1>
+    <p class="sub">A small world model, built for play.</p>
+    <div class="body">
+      <p>Astrid learns how things in the world move, react and behave — and uses that understanding to make games and toys that respond in ways that feel alive.</p>
+      <p>Small enough to run on everyday devices. Made to be played with.</p>
+    </div>
   </main>
-  <footer>
-    <span>Projects coming soon.</span>
-    <a href="https://github.com/ottarsson">github.com/ottarsson</a>
-  </footer>
-<script>
-  const pattern = "01010" + "10101" + "01010" + "10101" + "11111";
-  const g = document.getElementById("grid");
-  [...pattern].forEach((c, i) => {
-    const s = document.createElement("span");
-    if (c === "0") s.className = "off";
-    s.style.animationDelay = (i * 40) + "ms";
-    g.appendChild(s);
-  });
-</script>
+
+  <footer>© 2026 Ottarsson</footer>
 </body>
 </html>
