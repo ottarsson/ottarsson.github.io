@@ -4,44 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ottarsson</title>
-<meta name="description" content="Ottarsson is developing Astrid, a small world model built for play.">
+<meta name="description" content="Ottarsson. Something small is learning to play.">
 <style>
-  :root { --bg:#f4f2ec; --ink:#15171b; --muted:#6e6d67; --line:#d9d6cc; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#101113; --ink:#ebeae5; --muted:#8e8d87; --line:#2a2b2e; } }
-  * { box-sizing:border-box; margin:0; }
-  html,body { min-height:100%; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; }
   body {
-    background:var(--bg); color:var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
-    display:flex; flex-direction:column; min-height:100vh;
-    padding: clamp(24px, 6vw, 80px);
-    -webkit-font-smoothing:antialiased;
+    background:#ffffff; color:#111111;
+    font-family: "Helvetica Neue", Helvetica, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display:flex; flex-direction:column;
   }
-  header { font-weight:600; letter-spacing:-0.01em; font-size:17px; }
-  main { flex:1; display:flex; flex-direction:column; justify-content:center; max-width:760px; padding:72px 0; }
-  .tag { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); display:flex; align-items:center; gap:10px; }
-  .tag::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; animation:pulse 2.4s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity:.25; } }
-  h1 { font-size: clamp(56px, 13vw, 132px); font-weight:650; letter-spacing:-0.045em; line-height:.92; margin-top:22px; }
-  .sub { font-size: clamp(20px, 3vw, 28px); line-height:1.35; margin-top:26px; letter-spacing:-0.01em; max-width:22ch; }
-  .body { margin-top:40px; padding-top:28px; border-top:1px solid var(--line); color:var(--muted); font-size:17px; line-height:1.65; max-width:56ch; }
-  .body p + p { margin-top:14px; }
-  footer { color:var(--muted); font-size:13px; }
+  header { padding: 24px 28px; }
+  .logo { font-weight:800; font-size:14px; letter-spacing:.24em; }
+  main { flex:1; display:flex; flex-direction:column; justify-content:center; gap:22px; margin-top:-60px; }
+  .stage { position:relative; width:100%; height:110px; }
+  .ball, .shadow { position:absolute; left:0; will-change:transform; }
+  .ball { bottom:6px; width:14px; height:14px; margin-left:-7px; background:#111; border-radius:50%; transform-origin:50% 100%; }
+  .shadow { bottom:0; width:16px; height:4px; margin-left:-8px; background:#000; border-radius:50%; opacity:.12; }
+  .play span { transition: color .25s ease; font-weight:700; }
+  .label { font-size:15px; color:#444; letter-spacing:.02em; text-align:center; padding:0 24px; }
 </style>
 </head>
 <body>
-  <header>Ottarsson</header>
-
+  <header><div class="logo">OTTARSSON</div></header>
   <main>
-    <div class="tag">In development</div>
-    <h1>Astrid</h1>
-    <p class="sub">A small world model, built for play.</p>
-    <div class="body">
-      <p>Astrid learns how things in the world move, react and behave — and uses that understanding to make games and toys that respond in ways that feel alive.</p>
-      <p>Small enough to run on everyday devices. Made to be played with.</p>
-    </div>
+    <div class="stage" aria-hidden="true"><div class="shadow"></div><div class="ball"></div></div>
+    <div class="label">Something small is learning to <span class="play"><span>p</span><span>l</span><span>a</span><span>y</span></span>.</div>
   </main>
+<script>
+  const stage = document.querySelector(".stage");
+  const ball = document.querySelector(".ball");
+  const shadow = document.querySelector(".shadow");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  <footer>© 2026 Ottarsson</footer>
+  const G = 1400;          // gravity, px/s^2
+  const BASE = 420;        // a confident jump, px/s
+  const MAXH = BASE * BASE / (2 * G);
+
+  const PLAY = ["#2f45ff", "#ff3fb4", "#2bb34a", "#ff6a1f", "#7a5cff", "#00a6d6"];
+  const letters = document.querySelectorAll(".play span");
+  let shift = 0;
+  function paintPlay() {
+    letters.forEach((el, i) => el.style.color = PLAY[(i + shift) % PLAY.length]);
+    shift++;
+  }
+  paintPlay();
+
+  let x = -20, y = 0, vy = 200, squash = 0, wait = 0, last = performance.now();
+
+  // Progress across the screen = how much it has "learned".
+  // Early on: small, uneven hops and the odd hesitation. Later: higher, steadier, more playful.
+  function nextJump(p) {
+    const skill = Math.min(1, Math.max(0, p));
+    const wobble = (Math.random() * 2 - 1) * (0.55 - 0.4 * skill);
+    let v = BASE * (0.35 + 0.6 * skill + wobble);
+    if (skill > 0.6 && Math.random() < 0.25) v *= 1.25;   // a happy big one
+    return Math.max(90, Math.min(v, BASE * 1.25));
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const w = stage.clientWidth;
+    const p = x / w;
+
+    if (wait > 0) {
+      wait -= dt;
+    } else {
+      x += (70 + 90 * Math.min(1, Math.max(0, p))) * dt;
+      vy -= G * dt; y += vy * dt;
+      if (y <= 0) {
+        y = 0; squash = 1; paintPlay();
+        if (p < 0.5 && Math.random() < 0.3) wait = 0.15 + Math.random() * 0.45;  // hesitates
+        vy = nextJump(p);
+      }
+    }
+    if (x > w + 20) { x = -20; y = 0; vy = nextJump(0); }
+
+    squash = Math.max(0, squash - dt * 9);
+    const sx = 1 + 0.25 * squash, sy = 1 - 0.25 * squash;
+    ball.style.transform = `translate(${x}px, ${-y}px) scale(${sx}, ${sy})`;
+    const h = Math.min(1, y / MAXH);
+    shadow.style.transform = `translateX(${x}px) scale(${1.1 - 0.6 * h})`;
+    shadow.style.opacity = (0.16 - 0.11 * h).toFixed(3);
+    requestAnimationFrame(frame);
+  }
+
+  if (reduce) {
+    const w = stage.clientWidth / 2;
+    ball.style.transform = `translateX(${w}px)`; shadow.style.transform = `translateX(${w}px)`;
+  } else {
+    requestAnimationFrame(frame);
+  }
+</script>
 </body>
 </html>
